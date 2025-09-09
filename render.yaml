@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: n8n-chatbot
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    envVars:
+      - key: N8N_BASIC_AUTH_ACTIVE
+        value: true
+      - key: N8N_BASIC_AUTH_USER
+        value: sudeepjason1@gmail.com
+      - key: N8N_BASIC_AUTH_PASSWORD
+        value: CHz_WVNPet3*X#@
+      - key: N8N_HOST
+        value: 0.0.0.0
+      - key: N8N_PORT
+        value: 5678
+      - key: N8N_EDITOR_BASE_URL
+        value: https://n8n-chatbot.onrender.com
+      - key: SUPABASE_URL
+        value: https://rocsonwqcogukegiiwtf.supabase.co
+      - key: SUPABASE_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      - key: COHERE_API_KEY
+        value: prZFV3fAQtRZ4hIcoLAivLC3UkWB69anmHDVP2Sw

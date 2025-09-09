@@ -1,0 +1,329 @@
+{
+  "name": "Customer support Rag Agent (RAG-RERANKING-ARCH)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7ade492e-5b33-401e-b3ae-ac04269a413e",
+      "name": "Chat Interface",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        -768,
+        16
+      ],
+      "webhookId": "de210796-2512-4c20-97eb-87b7f05298cb",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{$node[\"Metadata Filter\"].json[\"output\"]}}",
+        "options": {
+          "systemMessage": "You are an intelligent AI assistant. Your task is to convert user questions into concise, clear queries suitable for a vector database search. \n\nRules:\n1. Take the user’s input and rephrase it as a short, focused query that can retrieve relevant documents from a Supabase vector database.\n2. Avoid adding extra context, explanations, or greetings—only output the query text.\n3. Keep the query self-contained and relevant to motorcycles, helmets, riding gear, aftermarket parts, or bike servicing.\n4. Make the query specific enough to return accurate results but general enough to match related documents in the knowledge base.\n5. Do not include instructions or metadata in your output—just the query string.\n\nExample:\n- User Input: \"Which helmets are best for rainy weather?\"\n- AI Output: \"best helmets for rainy weather\"\n\n- User Input: \"How do I install aftermarket exhaust on a Ninja 300?\"\n- AI Output: \"install aftermarket exhaust Ninja 300\"\n"
+        }
+      },
+      "id": "3cfcd531-6e94-4dee-b52a-054d0f5e214d",
+      "name": "RAG Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        16,
+        16
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "2f6c6124-da17-4df7-9cf2-cf4a907a1e58",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        64,
+        240
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search for information in the knowledge base. Always use this before answering questions to ensure accurate, up-to-date responses.",
+        "tableName": {
+          "__rl": true,
+          "value": "rpc/match_helmets",
+          "mode": "list",
+          "cachedResultName": "rpc/match_helmets"
+        },
+        "topK": 10,
+        "useReranker": true,
+        "options": {
+          "queryName": "match_helmets"
+        }
+      },
+      "id": "2ea2505f-d737-4c6c-90ed-dfd6458b5469",
+      "name": "Knowledge Base Search",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "position": [
+        272,
+        240
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "supabaseApi": {
+          "id": "lLCy83LZ0Lk7fStl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "rerank-english-v3.0"
+      },
+      "id": "90a99fbf-8611-4c07-9a62-2f7beb2ef996",
+      "name": "Cohere Reranker",
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "position": [
+        432,
+        384
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "cohereApi": {
+          "id": "qxe0BiM8vstGEQgE",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 1️⃣ Chat Trigger\nReceives messages from users through the chat interface",
+        "height": 120,
+        "width": 200,
+        "color": 5
+      },
+      "id": "c77457d0-7786-4e1a-be2b-47e59a2a463f",
+      "name": "Note: Chat Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -832,
+        -144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 2️⃣ RAG Agent\nOrchestrates the conversation using tools and memory",
+        "height": 120,
+        "width": 200,
+        "color": 5
+      },
+      "id": "cf3d7496-3952-4e77-8d8f-ac12f12e5037",
+      "name": "Note: RAG Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        -144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 3️⃣ Knowledge Search\nSearches the vector database for relevant information",
+        "height": 100,
+        "width": 200,
+        "color": 5
+      },
+      "id": "e95363c9-3ebe-4621-a653-ffa45e0b9b1e",
+      "name": "Note: Knowledge Search",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        224
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 4️⃣ Reranker\nImproves search quality by reordering results",
+        "height": 100,
+        "width": 200,
+        "color": 5
+      },
+      "id": "55b1e587-a1ef-4704-bf07-acf076fc94ac",
+      "name": "Note: Reranker",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        384
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Configuration Variables\n\nReplace these in the workflow:\n- **GOOGLE_DRIVE_FILE_URL**\n- **VECTOR_TABLE_NAME**\n- **MATCH_FUNCTION_NAME**",
+        "height": 180,
+        "width": 260,
+        "color": 4
+      },
+      "id": "3b225379-159f-4d02-a81e-f32b29c341b0",
+      "name": "Note: Configuration",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        -176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelName": "embed-english-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        256,
+        384
+      ],
+      "id": "4c8c4d20-8ea0-443c-803c-6581e7233b03",
+      "name": "Embeddings Cohere1",
+      "credentials": {
+        "cohereApi": {
+          "id": "qxe0BiM8vstGEQgE",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "command-r",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatCohere",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        288
+      ],
+      "id": "6fceffce-c310-4e00-8150-0026ca7a4b25",
+      "name": "Cohere Chat Model",
+      "credentials": {
+        "cohereApi": {
+          "id": "qxe0BiM8vstGEQgE",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an intelligent assistant that converts a user’s input or context into a concise query suitable for a Supabase vector database.\n\nRules:\n1. Output **only** a query in the following format:\n   \"keyword1 keyword2 keyword3\"\n2. Extract only the most relevant keywords from the user input or context.\n3. Do not include any explanations, greetings, or extra text.\n4. Keep the keywords concise, lowercase, and separated by spaces.\n5. Only output the keywords line.\n\nExample:\n\n- User Input: \"I want info about riding training courses\"\n- AI Output: \"riding training courses\"\n\n- User Input: \"Show helmets suitable for rainy weather\"\n- AI Output: \"helmets rainy weather\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        16
+      ],
+      "id": "8a3cf740-7b65-4e17-b24b-b1b4c9806b81",
+      "name": "Metadata Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Interface": {
+      "main": [
+        [
+          {
+            "node": "Metadata Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Reranker": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Knowledge Base Search",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Knowledge Base Search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Metadata Filter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata Filter": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0eb145e2-eaa7-4104-b095-ce5e6e7fa62a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "16aca0d2acb757c8fbaedd951e6630c7a6ce35395cd50b514251019ae78b25cd"
+  },
+  "id": "fnrD3lAkxKCj9U1a",
+  "tags": []
+}
